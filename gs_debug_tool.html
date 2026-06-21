@@ -4,45 +4,250 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Gaussian Debug Tool</title>
 <style>
-  r{
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px;
+    color: #1f2937;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(66, 153, 225, 0.22), transparent 32%),
+      linear-gradient(135deg, #eef5ff 0%, #f8fafc 45%, #eef2ff 100%);
+  }
+
+  #container {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+  }
+
+  .hero {
+    margin-bottom: 24px;
+    padding: 28px 32px;
+    overflow: hidden;
+    position: relative;
+    color: #ffffff;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 48%, #0f172a 100%);
+    box-shadow: 0 22px 45px rgba(37, 99, 235, 0.22);
+  }
+
+  .hero::after {
+    width: 240px;
+    height: 240px;
+    content: "";
+    position: absolute;
+    right: -70px;
+    top: -90px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero p {
+    width: min(760px, 100%);
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.7;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 0.9fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  #left,
+  #right {
+    min-width: 0;
+  }
+
+  .card {
+    margin-bottom: 18px;
+    padding: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .card h2 {
+    margin: 0 0 16px;
+    color: #0f172a;
+    font-size: 18px;
+  }
+
+  .section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .section:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: #1d4ed8;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .section-title::before {
+    width: 8px;
+    height: 8px;
+    content: "";
+    border-radius: 999px;
+    background: #3b82f6;
+    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.12);
+  }
+
+  .notice {
+    margin: -4px 0 12px;
+    padding: 10px 12px;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    background: #fffbeb;
     font-size: 13px;
-    line-height: 200%;
-    color: red;
-  }
-  f{
-    font-size: 15px;
-    color: black;
-  }
-  t{
-    font-size: 15px;
-    font-weight:bold;
-    line-height: 280%;
-    color: blue;
+    line-height: 1.6;
   }
 
-  #container{
-    width:1000px;
-    margin:0 auto;
-    border:0px solid #489FF1;
-    position:relative;
+  form,
+  .button-row,
+  .action-grid {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
   }
 
-  #left{
-    width:450px;
-    height:550px;
-    background: #FFFFFF;
-    position:absolute;
-    left:0px;
-    top:0px;
+  label {
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
   }
 
-  #right{
-    width:550px;
-    height:400px;
-    background: #FFFFFF;
-    position:absolute;
-    right:0px;
-    top:0px;
+  input[type="text"],
+  input[type="file"] {
+    min-height: 38px;
+    padding: 8px 11px;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus,
+  input[type="file"]:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.13);
+  }
+
+  input[type="button"] {
+    min-height: 38px;
+    padding: 8px 15px;
+    color: #ffffff;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+    cursor: pointer;
+    font-weight: 700;
+    transition: transform 0.16s, box-shadow 0.16s, opacity 0.16s;
+  }
+
+  input[type="button"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px rgba(37, 99, 235, 0.24);
+  }
+
+  input[type="button"]:active {
+    transform: translateY(0);
+  }
+
+  input[type="button"]:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .button-row input[type="button"],
+  .action-grid input[type="button"] {
+    background: #ffffff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    box-shadow: none;
+  }
+
+  .button-row input[type="button"]:hover,
+  .action-grid input[type="button"]:hover {
+    background: #eff6ff;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.1);
+  }
+
+  .danger input[type="button"] {
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .danger input[type="button"]:hover {
+    background: #fef2f2;
+  }
+
+  .output-card {
+    position: sticky;
+    top: 24px;
+  }
+
+  #output {
+    width: 100%;
+    min-height: 390px;
+    padding: 16px;
+    color: #1d4ed8;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    background: #f8fafc;
+    font-family: Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  .hidden-input {
+    display: none;
+  }
+
+  @media (max-width: 920px) {
+    body {
+      padding: 18px;
+    }
+
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    .output-card {
+      position: static;
+    }
   }
 </style>
 
@@ -1275,100 +1480,134 @@ function setChassisIp()
 
 <body>
 <div id="container">
+  <header class="hero">
+    <h1>Gaussian Debug Tool</h1>
+    <p>用于 Gaussian 导航机器人调试、维护和数据管理。请先确认主机 IP，再执行固件升级、地图管理、日志下载、状态查询等操作。</p>
+  </header>
 
-  <div id="left">
-    <form>
-      请先确认主机IP: <input type="text" name="text" size="10" id="getHostIp" value="10.7.5.88" onkeypress="ipSet(event)">
-      <input type="button" onclick="setHostIp()" value="设置">
-      <input type="button" onclick="getSystemTime()" value="机器当前时间">
-      <input type="text" class="form-control" style="display:none">
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>升级固件</t>
-    <br>
-    <r>重要：提示升级成功后，请等待2分钟后再重启机器人！</r>
-    <form id="updateSystemFrom">
-      固件：<input type="file" name="file" id="gs_firmware"accept=".gspkg">
-      <input type="button" onclick="updateSystemForm()" id="upFirmware" value="开始升级">
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>配置激光</t>
-    <br>
-    <form>
-      匹配码: <input type="text" name="text" size="31" id="getLaser" value="">
-      <input type="button" onclick="setLaserParam()" value="匹配激光">
-      <!-- <br> -->
-      <!-- 序列号: <input type="text" name="text" size="31" id="getLaserSN" value=""> -->
-      <!-- <input type="button" onclick="getActiveCode()" value="获取激活码"> -->
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>下载地图</t>
-    <br>
-    <form>
-      地图名称: <input type="text" name="text" id="getMapName" size="30" value="">
-      <input type="button" onclick="getMapData()" value="下载地图">
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>上传地图</t>
-    <br>
-    <form id="uploadMapFrom">
-      地图名称: <input type="file" name="file" id="gs_MapName"accept=".tar.gz">
-      <input type="button" onclick="uploadMapData()" id="upMap" value="上传地图">
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>下载bag</t>
-    <br>
-    <form>
-      bag名称: <input type="text" name="text" id="getBagName" size="30" value="">
-      <input type="button" onclick="getBagData()" value="下载bag">
-    </form> 
-    <f>---------------------------------------------------------</f>
-    <br>
-    <t>下载日志</t>
-    <br>
-    <form>
-      日志名称: <input type="text" name="text" id="getLogName" size="30" value="">
-      <input type="button" onclick="getLogData()" value="下载日志">
-    </form> 
-  </div>
-  
-  
-  <div id="right">
-    <h4>实时数据显示</h4>
-    <form>
-      <textarea id="output" rows="23" cols="70" style="color:blue; font-family: sans-serif; font-size:13px;"> </textarea>
-      <br>
-      <input type="button" onclick="getVersion()" value="版本信息">
-      <input type="button" onclick="getDeviceStatus()" value="设备状态">
-      <input type="button" onclick="getHealthStatus()" value="健康状态">
-      <input type="button" onclick="getMapList()" value="地图列表">
-      <input type="button" onclick="getBagList()" value="bag列表">
-      <input type="button" onclick="getLogList()" value="日志列表">
-      <br><br>
-      <input type="button" onclick="getApiDoc()" value="GS-API文档">
-      <input type="button" onclick="deleteMap()" value="删除地图">
-      <input type="button" onclick="robotReboot()" value="重启机器">
-      <input type="button" onclick="getNavigationStatus()" id="NavigationStatus" value="导航状态">
-      <input type="button" onclick="deleteMapCurb()" value="清除路沿">
-      <input type="button" onclick="deleteVirtualwall()" value="清除虚拟墙">
-      <br><br>
-      <input type="button" onclick="getSystemIp()" value="获取系统IP">
-      <input type="button" onclick="getRosIp()" value="获取ROS IP">
-      <input type="button" onclick="setRosIp()" value="修改ROS IP">
-      <input type="button" onclick="updateNewRosIp()" value="更新ROS IP">
-      <input type="button" onclick="recoveyRosIp()" value="恢复ROS IP">
-      <br><br>
-      <input type="button" onclick="setChassisIp()" value="修改底盘通讯IP">
-      <input type="button" onclick="getRobotInfo()" value="获取机器人信息">
-      <br>
-    </form> 
-  </div>
-  
+  <main class="workspace">
+    <div id="left">
+      <section class="card">
+        <h2>连接与维护</h2>
+
+        <div class="section">
+          <p class="section-title">主机连接</p>
+          <form>
+            <label for="getHostIp">主机 IP</label>
+            <input type="text" name="text" size="10" id="getHostIp" value="10.7.5.88" onkeypress="ipSet(event)">
+            <input type="button" onclick="setHostIp()" value="设置">
+            <input type="button" onclick="getSystemTime()" value="机器当前时间">
+            <input type="text" class="form-control hidden-input">
+          </form>
+        </div>
+
+        <div class="section">
+          <p class="section-title">升级固件</p>
+          <p class="notice">重要：提示升级成功后，请等待 2 分钟后再重启机器人。</p>
+          <form id="updateSystemFrom">
+            <label for="gs_firmware">固件文件</label>
+            <input type="file" name="file" id="gs_firmware" accept=".gspkg">
+            <input type="button" onclick="updateSystemForm()" id="upFirmware" value="开始升级">
+          </form>
+        </div>
+
+        <div class="section">
+          <p class="section-title">配置激光</p>
+          <form>
+            <label for="getLaser">匹配码</label>
+            <input type="text" name="text" size="31" id="getLaser" value="">
+            <input type="button" onclick="setLaserParam()" value="匹配激光">
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>地图与数据</h2>
+
+        <div class="section">
+          <p class="section-title">下载地图</p>
+          <form>
+            <label for="getMapName">地图名称</label>
+            <input type="text" name="text" id="getMapName" size="30" value="">
+            <input type="button" onclick="getMapData()" value="下载地图">
+          </form>
+        </div>
+
+        <div class="section">
+          <p class="section-title">上传地图</p>
+          <form id="uploadMapFrom">
+            <label for="gs_MapName">地图文件</label>
+            <input type="file" name="file" id="gs_MapName" accept=".tar.gz">
+            <input type="button" onclick="uploadMapData()" id="upMap" value="上传地图">
+          </form>
+        </div>
+
+        <div class="section">
+          <p class="section-title">下载 bag</p>
+          <form>
+            <label for="getBagName">bag 名称</label>
+            <input type="text" name="text" id="getBagName" size="30" value="">
+            <input type="button" onclick="getBagData()" value="下载bag">
+          </form>
+        </div>
+
+        <div class="section">
+          <p class="section-title">下载日志</p>
+          <form>
+            <label for="getLogName">日志名称</label>
+            <input type="text" name="text" id="getLogName" size="30" value="">
+            <input type="button" onclick="getLogData()" value="下载日志">
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div id="right">
+      <section class="card output-card">
+        <h2>实时数据显示</h2>
+        <form>
+          <textarea id="output" rows="23" cols="70"> </textarea>
+        </form>
+
+        <div class="section">
+          <p class="section-title">状态查询</p>
+          <div class="button-row">
+            <input type="button" onclick="getVersion()" value="版本信息">
+            <input type="button" onclick="getDeviceStatus()" value="设备状态">
+            <input type="button" onclick="getHealthStatus()" value="健康状态">
+            <input type="button" onclick="getMapList()" value="地图列表">
+            <input type="button" onclick="getBagList()" value="bag列表">
+            <input type="button" onclick="getLogList()" value="日志列表">
+            <input type="button" onclick="getNavigationStatus()" id="NavigationStatus" value="导航状态">
+            <input type="button" onclick="getRobotInfo()" value="获取机器人信息">
+          </div>
+        </div>
+
+        <div class="section">
+          <p class="section-title">工具操作</p>
+          <div class="button-row danger">
+            <input type="button" onclick="getApiDoc()" value="GS-API文档">
+            <input type="button" onclick="deleteMap()" value="删除地图">
+            <input type="button" onclick="robotReboot()" value="重启机器">
+            <input type="button" onclick="deleteMapCurb()" value="清除路沿">
+            <input type="button" onclick="deleteVirtualwall()" value="清除虚拟墙">
+          </div>
+        </div>
+
+        <div class="section">
+          <p class="section-title">网络配置</p>
+          <div class="button-row">
+            <input type="button" onclick="getSystemIp()" value="获取系统IP">
+            <input type="button" onclick="getRosIp()" value="获取ROS IP">
+            <input type="button" onclick="setRosIp()" value="修改ROS IP">
+            <input type="button" onclick="updateNewRosIp()" value="更新ROS IP">
+            <input type="button" onclick="recoveyRosIp()" value="恢复ROS IP">
+            <input type="button" onclick="setChassisIp()" value="修改底盘通讯IP">
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>
 </body>
 </html>
