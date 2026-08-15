@@ -1,0 +1,8 @@
+build/
+*.o
+*.obj
+*.res
+*.ini
+*.exe
+!dist/UCom.exe
+!dist/UCom64.exe
