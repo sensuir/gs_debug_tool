@@ -583,32 +583,82 @@ static void load_ini(void)
     }
 }
 
+static int place(HWND parent, int id, int x, int y, int w, int ht)
+{
+    HWND c = GetDlgItem(parent, id);
+    if (c)
+        MoveWindow(c, x, y, w, ht, TRUE);
+    return x + w;
+}
+
+static void layout_top(int cw)
+{
+    const int g = 10;
+    const int y1 = 8, y2 = 42, h = 24, hc = 22;
+    int x, right;
+
+    x = 10;
+    x = place(G.hwnd, IDC_LBL_PORT, x, y1 + 2, 32, hc) + g;
+    x = place(G.hwnd, IDC_PORT, x, y1, 86, 200) + g;
+    x = place(G.hwnd, IDC_REFRESH, x, y1, 50, h) + (g + 4);
+    x = place(G.hwnd, IDC_LBL_BAUD, x, y1 + 2, 44, hc) + g;
+    x = place(G.hwnd, IDC_BAUD, x, y1, 90, 220) + g;
+    x = place(G.hwnd, IDC_LBL_DATA, x, y1 + 2, 28, hc) + g;
+    x = place(G.hwnd, IDC_DATA, x, y1, 50, 120) + g;
+    x = place(G.hwnd, IDC_LBL_STOP, x, y1 + 2, 28, hc) + g;
+    x = place(G.hwnd, IDC_STOP, x, y1, 52, 120) + (g + 4);
+    x = place(G.hwnd, IDC_LBL_PARITY, x, y1 + 2, 28, hc) + g;
+    x = place(G.hwnd, IDC_PARITY, x, y1, 70, 140) + g;
+    x = place(G.hwnd, IDC_LBL_FLOW, x, y1 + 2, 28, hc) + g;
+    x = place(G.hwnd, IDC_FLOW, x, y1, 88, 140) + g;
+    place(G.hwnd, IDC_OPEN, cw - 10 - 76, y1, 76, h);
+
+    x = 10;
+    x = place(G.hwnd, IDC_DTR, x, y2, 48, hc) + g;
+    x = place(G.hwnd, IDC_RTS, x, y2, 48, hc) + (g + 4);
+    x = place(G.hwnd, IDC_HEX, x, y2, 76, hc) + g;
+    x = place(G.hwnd, IDC_ASCII, x, y2, 80, hc) + g;
+    x = place(G.hwnd, IDC_TIME, x, y2, 68, hc) + g;
+    x = place(G.hwnd, IDC_SCROLL, x, y2, 80, hc) + g;
+    x = place(G.hwnd, IDC_SHOWTX, x, y2, 80, hc) + g;
+    x = place(G.hwnd, IDC_UTF8, x, y2, 58, hc);
+
+    right = cw - 10;
+    right -= 80;
+    place(G.hwnd, IDC_RSTCNT, right, y2 - 1, 80, h);
+    right -= (g + 80);
+    place(G.hwnd, IDC_SAVE, right, y2 - 1, 80, h);
+    right -= (g + 56);
+    place(G.hwnd, IDC_CLEAR, right, y2 - 1, 56, h);
+}
+
 static void layout(int cw, int ch)
 {
-    const int top = 58;
-    const int sendH = 30;
+    const int top = 74;
+    const int sendH = 32;
     const int autoH = 28 + AUTO_N * 22;
     const int stH = 22;
     int rxH = ch - top - sendH - autoH - stH - 10;
     int y, i, ew;
     if (rxH < 80)
         rxH = 80;
+    layout_top(cw);
     MoveWindow(G.hRx, 8, top, cw - 16, rxH, TRUE);
-    y = top + rxH + 4;
-    ew = cw - 8 - 70 - 40 - 40 - 70 - 8;
+    y = top + rxH + 6;
+    ew = cw - 8 - 70 - 44 - 40 - 78 - 12;
     if (ew < 120)
         ew = 120;
     MoveWindow(G.hSend, 8, y, ew, 24, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_SENDHEX), 8 + ew + 6, y + 2, 52, 20, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_CR), 8 + ew + 58, y + 2, 40, 20, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_LF), 8 + ew + 98, y + 2, 40, 20, TRUE);
+    MoveWindow(GetDlgItem(G.hwnd, IDC_SENDHEX), 8 + ew + 10, y + 2, 52, 20, TRUE);
+    MoveWindow(GetDlgItem(G.hwnd, IDC_CR), 8 + ew + 66, y + 2, 40, 20, TRUE);
+    MoveWindow(GetDlgItem(G.hwnd, IDC_LF), 8 + ew + 108, y + 2, 40, 20, TRUE);
     MoveWindow(GetDlgItem(G.hwnd, IDC_SEND_BTN), cw - 78, y, 70, 24, TRUE);
     y += sendH;
     MoveWindow(GetDlgItem(G.hwnd, IDC_LBL_INT), 8, y, 80, 22, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_INTERVAL), 88, y, 64, 22, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_AUTO_BTN), 210, y, 110, 24, TRUE);
-    MoveWindow(GetDlgItem(G.hwnd, IDC_LBL_HELP), 330, y, cw - 338, 22, TRUE);
-    y += 26;
+    MoveWindow(GetDlgItem(G.hwnd, IDC_INTERVAL), 92, y, 64, 22, TRUE);
+    MoveWindow(GetDlgItem(G.hwnd, IDC_AUTO_BTN), 168, y, 110, 24, TRUE);
+    MoveWindow(GetDlgItem(G.hwnd, IDC_LBL_HELP), 290, y, cw - 298, 22, TRUE);
+    y += 28;
     for (i = 0; i < AUTO_N; i++) {
         int ry = y + i * 22;
         MoveWindow(GetDlgItem(G.hwnd, IDC_AUTO_CHK + i), 8, ry, 28, 20, TRUE);
@@ -644,34 +694,32 @@ static LRESULT CALLBACK EditProc(HWND h, UINT m, WPARAM w, LPARAM l)
 
 static void create_ui(HWND h)
 {
-    int x = 8;
-    mk(h, L"STATIC", L"端口", SS_CENTERIMAGE, 0, 0, x, 10, 32, 20); x += 32;
-    combo(h, IDC_PORT, x, 8, 86, 200, TRUE); x += 90;
-    mk(h, L"BUTTON", L"刷新", WS_TABSTOP | BS_PUSHBUTTON, 0, IDC_REFRESH, x, 8, 44, 24); x += 50;
-    mk(h, L"STATIC", L"波特率", SS_CENTERIMAGE, 0, 0, x, 10, 44, 20); x += 44;
-    combo(h, IDC_BAUD, x, 8, 88, 220, TRUE); x += 94;
-    mk(h, L"STATIC", L"数据", SS_CENTERIMAGE, 0, 0, x, 10, 28, 20); x += 28;
-    combo(h, IDC_DATA, x, 8, 48, 120, FALSE); x += 54;
-    mk(h, L"STATIC", L"停止", SS_CENTERIMAGE, 0, 0, x, 10, 28, 20); x += 28;
-    combo(h, IDC_STOP, x, 8, 52, 120, FALSE); x += 58;
-    mk(h, L"STATIC", L"校验", SS_CENTERIMAGE, 0, 0, x, 10, 28, 20); x += 28;
-    combo(h, IDC_PARITY, x, 8, 64, 140, FALSE); x += 70;
-    mk(h, L"STATIC", L"流控", SS_CENTERIMAGE, 0, 0, x, 10, 28, 20); x += 28;
-    combo(h, IDC_FLOW, x, 8, 88, 140, FALSE); x += 96;
-    mk(h, L"BUTTON", L"打开", WS_TABSTOP, 0, IDC_OPEN, x, 8, 70, 24);
+    mk(h, L"STATIC", L"端口", SS_CENTERIMAGE, 0, IDC_LBL_PORT, 0, 0, 32, 20);
+    combo(h, IDC_PORT, 0, 0, 86, 200, TRUE);
+    mk(h, L"BUTTON", L"刷新", WS_TABSTOP | BS_PUSHBUTTON, 0, IDC_REFRESH, 0, 0, 50, 24);
+    mk(h, L"STATIC", L"波特率", SS_CENTERIMAGE, 0, IDC_LBL_BAUD, 0, 0, 44, 20);
+    combo(h, IDC_BAUD, 0, 0, 90, 220, TRUE);
+    mk(h, L"STATIC", L"数据", SS_CENTERIMAGE, 0, IDC_LBL_DATA, 0, 0, 28, 20);
+    combo(h, IDC_DATA, 0, 0, 50, 120, FALSE);
+    mk(h, L"STATIC", L"停止", SS_CENTERIMAGE, 0, IDC_LBL_STOP, 0, 0, 28, 20);
+    combo(h, IDC_STOP, 0, 0, 52, 120, FALSE);
+    mk(h, L"STATIC", L"校验", SS_CENTERIMAGE, 0, IDC_LBL_PARITY, 0, 0, 28, 20);
+    combo(h, IDC_PARITY, 0, 0, 70, 140, FALSE);
+    mk(h, L"STATIC", L"流控", SS_CENTERIMAGE, 0, IDC_LBL_FLOW, 0, 0, 28, 20);
+    combo(h, IDC_FLOW, 0, 0, 88, 140, FALSE);
+    mk(h, L"BUTTON", L"打开", WS_TABSTOP, 0, IDC_OPEN, 0, 0, 76, 24);
 
-    x = 8;
-    mk(h, L"BUTTON", L"DTR", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_DTR, x, 34, 48, 20); x += 50;
-    mk(h, L"BUTTON", L"RTS", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_RTS, x, 34, 48, 20); x += 56;
-    mk(h, L"BUTTON", L"HEX显示", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_HEX, x, 34, 72, 20); x += 76;
-    mk(h, L"BUTTON", L"字符显示", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_ASCII, x, 34, 76, 20); x += 80;
-    mk(h, L"BUTTON", L"时间戳", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_TIME, x, 34, 64, 20); x += 68;
-    mk(h, L"BUTTON", L"自动滚屏", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_SCROLL, x, 34, 76, 20); x += 80;
-    mk(h, L"BUTTON", L"显示发送", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_SHOWTX, x, 34, 76, 20); x += 80;
-    mk(h, L"BUTTON", L"UTF-8", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_UTF8, x, 34, 58, 20); x += 64;
-    mk(h, L"BUTTON", L"清空", WS_TABSTOP, 0, IDC_CLEAR, x, 32, 48, 24); x += 52;
-    mk(h, L"BUTTON", L"保存日志", WS_TABSTOP, 0, IDC_SAVE, x, 32, 72, 24); x += 76;
-    mk(h, L"BUTTON", L"计数清零", WS_TABSTOP, 0, IDC_RSTCNT, x, 32, 72, 24);
+    mk(h, L"BUTTON", L"DTR", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_DTR, 0, 0, 48, 20);
+    mk(h, L"BUTTON", L"RTS", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_RTS, 0, 0, 48, 20);
+    mk(h, L"BUTTON", L"HEX显示", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_HEX, 0, 0, 76, 20);
+    mk(h, L"BUTTON", L"字符显示", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_ASCII, 0, 0, 80, 20);
+    mk(h, L"BUTTON", L"时间戳", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_TIME, 0, 0, 68, 20);
+    mk(h, L"BUTTON", L"自动滚屏", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_SCROLL, 0, 0, 80, 20);
+    mk(h, L"BUTTON", L"显示发送", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_SHOWTX, 0, 0, 80, 20);
+    mk(h, L"BUTTON", L"UTF-8", WS_TABSTOP | BS_AUTOCHECKBOX, 0, IDC_UTF8, 0, 0, 58, 20);
+    mk(h, L"BUTTON", L"清空", WS_TABSTOP, 0, IDC_CLEAR, 0, 0, 56, 24);
+    mk(h, L"BUTTON", L"保存日志", WS_TABSTOP, 0, IDC_SAVE, 0, 0, 80, 24);
+    mk(h, L"BUTTON", L"计数清零", WS_TABSTOP, 0, IDC_RSTCNT, 0, 0, 80, 24);
 
     G.hRx = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
                             WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP |
@@ -744,8 +792,8 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l)
         return 0;
     case WM_GETMINMAXINFO: {
         MINMAXINFO *mm = (MINMAXINFO *)l;
-        mm->ptMinTrackSize.x = 820;
-        mm->ptMinTrackSize.y = 560;
+        mm->ptMinTrackSize.x = 980;
+        mm->ptMinTrackSize.y = 580;
         return 0;
     }
     case WM_TIMER:
@@ -828,7 +876,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmd, int show)
     INITCOMMONCONTROLSEX icc;
     NONCLIENTMETRICSW ncm;
     LOGFONTW lf;
-    RECT rc = { 0, 0, 960, 680 };
+    RECT rc = { 0, 0, 1040, 700 };
 
     (void)prev;
     (void)cmd;

@@ -60,6 +60,12 @@
 #define IDC_STATUS      127
 #define IDC_LBL_INT     128
 #define IDC_LBL_HELP    129
+#define IDC_LBL_PORT    130
+#define IDC_LBL_BAUD    131
+#define IDC_LBL_DATA    132
+#define IDC_LBL_STOP    133
+#define IDC_LBL_PARITY  134
+#define IDC_LBL_FLOW    135
 #define IDC_AUTO_CHK    200
 #define IDC_AUTO_EDIT   220
 #define IDC_AUTO_HEX    240
